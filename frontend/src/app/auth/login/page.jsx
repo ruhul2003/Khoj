@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { LogIn, Mail, Lock, Sparkles, ArrowRight } from 'lucide-react';
+import { LogIn, Mail, Lock, ArrowRight } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -36,7 +36,7 @@ export default function LoginPage() {
     try {
       await loginWithGoogle();
       router.push('/dashboard');
-    } catch (err) {
+    } catch {
       setError('Google Sign-in failed. Please try again.');
     } finally {
       setGoogleLoading(false);
@@ -50,7 +50,7 @@ export default function LoginPage() {
     try {
       await login(demoEmail, 'password123');
       router.push('/dashboard');
-    } catch (err) {
+    } catch {
       setError('Quick sign in failed');
     } finally {
       setLoading(false);
@@ -186,7 +186,7 @@ export default function LoginPage() {
         </form>
 
         <div className="text-center text-xs text-zinc-400 pt-2 border-t border-zinc-800">
-          Don't have an account yet?{' '}
+          Don&apos;t have an account yet?{' '}
           <Link href="/auth/register" className="text-[#0c9096] hover:text-[#689db8] font-bold">
             Create Account
           </Link>
