@@ -69,7 +69,10 @@ export default function AdminPage() {
 
       // 2. Fetch Products
       const res = await api.get('/products');
-      setProducts(res.data || []);
+      const nextProducts = res.data || [];
+      const productIds = new Set(nextProducts.map(product => product._id || product.id));
+      setProducts(nextProducts);
+      setSelectedIds(prev => prev.filter(id => productIds.has(id)));
     } catch (err) {
       console.error('Failed to load products:', err);
       showToast('Could not load products from server', 'error');
@@ -180,10 +183,13 @@ export default function AdminPage() {
 
   // Paginated View
   const totalPages = Math.ceil(filteredProducts.length / pageSize) || 1;
+  const visiblePage = Math.min(currentPage, totalPages);
+  const pageCount = Math.min(totalPages, 5);
+  const firstPage = Math.max(1, Math.min(visiblePage - Math.floor(pageCount / 2), totalPages - pageCount + 1));
   const paginatedProducts = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize;
+    const startIndex = (visiblePage - 1) * pageSize;
     return filteredProducts.slice(startIndex, startIndex + pageSize);
-  }, [filteredProducts, currentPage, pageSize]);
+  }, [filteredProducts, visiblePage, pageSize]);
 
   // Handle filter changes
   const handleFilterChange = (field, value) => {
@@ -220,65 +226,76 @@ export default function AdminPage() {
     }
   };
 
-  // Actions: Quick Featured Toggle
-  const handleToggleFeatured = async (id, isFeatured) => {
-    // Optimistic UI update
-    setProducts(prev => prev.map(p => {
-      if ((p._id || p.id) === id) {
-        return { ...p, isFeatured };
-      }
-      return p;
-    }));
+  const updateProductOptimistically = async (id, updates, save, successMessage, errorMessage) => {
+    const previousProduct = products.find(product => (product._id || product.id) === id);
+    setProducts(prev => prev.map(product =>
+      (product._id || product.id) === id ? { ...product, ...updates } : product
+    ));
 
     try {
-      await api.put(`/products/${id}/featured`, { isFeatured });
-      showToast(isFeatured ? 'Product promoted to Featured' : 'Product unfeatured', 'success');
-    } catch (err) {
-      console.warn('Featured update note:', err.message);
-      // Fallback update
-      try {
-        await api.put(`/products/${id}`, { isFeatured });
-      } catch (fallbackErr) {}
+      await save();
+      showToast(successMessage, 'success');
+    } catch {
+      setProducts(prev => prev.map(product => {
+        if ((product._id || product.id) !== id || !previousProduct) {
+          return product;
+        }
+
+        const reverted = { ...product };
+        Object.entries(updates).forEach(([field, value]) => {
+          if (Object.is(product[field], value)) {
+            reverted[field] = previousProduct[field];
+          }
+        });
+        return reverted;
+      }));
+      showToast(errorMessage, 'error');
     }
+  };
+
+  // Actions: Quick Featured Toggle
+  const handleToggleFeatured = async (id, isFeatured) => {
+    await updateProductOptimistically(
+      id,
+      { isFeatured },
+      async () => {
+        try {
+          await api.put(`/products/${id}/featured`, { isFeatured });
+        } catch {
+          await api.put(`/products/${id}`, { isFeatured });
+        }
+      },
+      isFeatured ? 'Product promoted to Featured' : 'Product unfeatured',
+      'Failed to update featured status'
+    );
   };
 
   // Actions: Quick Status Change
   const handleUpdateStatus = async (id, status) => {
-    setProducts(prev => prev.map(p => {
-      if ((p._id || p.id) === id) {
-        return { ...p, status };
-      }
-      return p;
-    }));
-
-    try {
-      await api.put(`/products/${id}/status`, { status });
-      showToast(`Status changed to ${status}`, 'success');
-    } catch (err) {
-      try {
-        await api.put(`/products/${id}`, { status });
-        showToast(`Status changed to ${status}`, 'success');
-      } catch (fallbackErr) {
-        showToast('Failed to update status', 'error');
-      }
-    }
+    await updateProductOptimistically(
+      id,
+      { status },
+      async () => {
+        try {
+          await api.put(`/products/${id}/status`, { status });
+        } catch {
+          await api.put(`/products/${id}`, { status });
+        }
+      },
+      `Status changed to ${status}`,
+      'Failed to update status'
+    );
   };
 
   // Actions: Quick Inline Price Edit
   const handleUpdatePrice = async (id, newPrice) => {
-    setProducts(prev => prev.map(p => {
-      if ((p._id || p.id) === id) {
-        return { ...p, price: newPrice };
-      }
-      return p;
-    }));
-
-    try {
-      await api.put(`/products/${id}`, { price: newPrice });
-      showToast(`Price updated to ৳ ${newPrice.toLocaleString()}`, 'success');
-    } catch (err) {
-      showToast('Failed to update price', 'error');
-    }
+    await updateProductOptimistically(
+      id,
+      { price: newPrice },
+      () => api.put(`/products/${id}`, { price: newPrice }),
+      `Price updated to ৳ ${newPrice.toLocaleString()}`,
+      'Failed to update price'
+    );
   };
 
   // Actions: Full Save from Drawer
@@ -547,7 +564,7 @@ export default function AdminPage() {
               <div className="flex items-center gap-2">
                 <span>Showing</span>
                 <span className="font-semibold text-slate-800 dark:text-slate-200">
-                  {Math.min(filteredProducts.length, (currentPage - 1) * pageSize + 1)} - {Math.min(filteredProducts.length, currentPage * pageSize)}
+                  {Math.min(filteredProducts.length, (visiblePage - 1) * pageSize + 1)} - {Math.min(filteredProducts.length, visiblePage * pageSize)}
                 </span>
                 <span>of</span>
                 <span className="font-semibold text-slate-800 dark:text-slate-200">{filteredProducts.length}</span>
@@ -573,22 +590,23 @@ export default function AdminPage() {
               {totalPages > 1 && (
                 <div className="flex items-center gap-1.5">
                   <button
-                    disabled={currentPage === 1}
-                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    disabled={visiblePage === 1}
+                    onClick={() => setCurrentPage(visiblePage - 1)}
                     className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111726] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
 
                   <div className="flex items-center gap-1">
-                    {Array.from({ length: Math.min(totalPages, 5) }).map((_, i) => {
-                      const pageNum = i + 1;
+                    {firstPage > 1 && <span className="text-slate-400 px-1">...</span>}
+                    {Array.from({ length: pageCount }).map((_, i) => {
+                      const pageNum = firstPage + i;
                       return (
                         <button
                           key={pageNum}
                           onClick={() => setCurrentPage(pageNum)}
                           className={`w-7 h-7 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                            currentPage === pageNum
+                            visiblePage === pageNum
                               ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
                               : 'bg-white dark:bg-[#111726] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50'
                           }`}
@@ -597,14 +615,14 @@ export default function AdminPage() {
                         </button>
                       );
                     })}
-                    {totalPages > 5 && (
+                    {firstPage + pageCount - 1 < totalPages && (
                       <span className="text-slate-400 px-1">... {totalPages}</span>
                     )}
                   </div>
 
                   <button
-                    disabled={currentPage === totalPages}
-                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                    disabled={visiblePage === totalPages}
+                    onClick={() => setCurrentPage(visiblePage + 1)}
                     className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111726] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
                   >
                     <ChevronRight className="w-4 h-4" />
