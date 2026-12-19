@@ -9,6 +9,11 @@ const { offers, products } = require('../store');
 router.post('/', async (req, res) => {
   try {
     const { productId, buyerId, buyerName, offeredPrice, message } = req.body;
+    const numericOffer = Number(offeredPrice);
+
+    if (!productId || !Number.isFinite(numericOffer) || numericOffer <= 0) {
+      return res.status(400).json({ error: 'Valid product ID and positive offered price are required.' });
+    }
 
     let targetProduct;
     if (getIsConnected()) {
@@ -29,7 +34,7 @@ router.post('/', async (req, res) => {
       buyerId: buyerId || 'user_demo_2',
       buyerName: buyerName || 'Sabbir Hossain',
       sellerId: targetProduct.sellerId,
-      offeredPrice: Number(offeredPrice),
+      offeredPrice: numericOffer,
       message: message || '',
       status: 'Pending',
       createdAt: new Date().toISOString()
@@ -92,6 +97,7 @@ router.put('/:id/status', async (req, res) => {
 
     if (getIsConnected()) {
       const updated = await Offer.findByIdAndUpdate(id, updateFields, { new: true });
+      if (!updated) return res.status(404).json({ error: 'Offer not found' });
       return res.json(updated);
     } else {
       const targetOffer = offers.find(o => o._id === id);
