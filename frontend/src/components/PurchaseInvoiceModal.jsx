@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import { Printer, X, Download, ShieldCheck, CheckCircle2, FileText } from 'lucide-react';
+import { Printer, X, ShieldCheck, CheckCircle2, FileText } from 'lucide-react';
 import { formatBDT } from '@/utils/formatters';
 
 export function PurchaseInvoiceModal({ isOpen, onClose, order }) {
@@ -11,7 +11,7 @@ export function PurchaseInvoiceModal({ isOpen, onClose, order }) {
     window.print();
   };
 
-  const invoiceNumber = `INV-${(order._id || order.id || Date.now()).toString().slice(-8).toUpperCase()}`;
+  const invoiceNumber = `INV-${(order._id || order.id || '00000000').toString().slice(-8).toUpperCase()}`;
   const orderDate = order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',
