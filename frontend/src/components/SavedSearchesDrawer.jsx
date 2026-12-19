@@ -1,26 +1,19 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { Bookmark, X, Trash2, ArrowRight, Sparkles, Filter } from 'lucide-react';
+import { Bookmark, X, Trash2, ArrowRight, Sparkles } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
 
 export const SavedSearchesDrawer = ({
   isOpen,
   onClose,
   onApplySearch,
-  currentFilters,
-  onSaveCurrent
+  currentFilters
 }) => {
   const { addToast } = useToast();
   const [savedList, setSavedList] = useState([]);
   const [saveTitle, setSaveTitle] = useState('');
   const [isSaving, setIsSaving] = useState(false);
-
-  useEffect(() => {
-    if (isOpen) {
-      loadSavedSearches();
-    }
-  }, [isOpen]);
 
   const loadSavedSearches = () => {
     try {
@@ -35,6 +28,15 @@ export const SavedSearchesDrawer = ({
       setSavedList([]);
     }
   };
+
+  useEffect(() => {
+    if (isOpen) {
+      const rafId = requestAnimationFrame(() => {
+        loadSavedSearches();
+      });
+      return () => cancelAnimationFrame(rafId);
+    }
+  }, [isOpen]);
 
   const handleDelete = (id) => {
     const updated = savedList.filter((item) => item.id !== id);
@@ -129,7 +131,7 @@ export const SavedSearchesDrawer = ({
                 </span>
                 {currentFilters.search && (
                   <span className="px-2 py-0.5 rounded-md bg-zinc-800 text-amber-300">
-                    "{currentFilters.search}"
+                    &quot;{currentFilters.search}&quot;
                   </span>
                 )}
                 {currentFilters.maxPrice && (
