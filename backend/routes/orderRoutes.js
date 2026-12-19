@@ -10,6 +10,10 @@ router.post('/', async (req, res) => {
   try {
     const { productId, buyerId, buyerName, buyerEmail, deliveryAddress, paymentMethod } = req.body;
 
+    if (!productId) {
+      return res.status(400).json({ error: 'Product ID is required.' });
+    }
+
     let targetProduct;
     if (getIsConnected()) {
       targetProduct = await Product.findById(productId);
