@@ -123,15 +123,17 @@ router.post('/', async (req, res) => {
     const ownerName = (decoded && decoded.name) || bodyOwnerName || 'Verified Seller';
     const ownerEmail = (decoded && decoded.email) || bodyOwnerEmail || '';
 
+    const trimmedName = typeof name === 'string' ? name.trim() : '';
+
     if (!ownerId) {
       return res.status(401).json({ error: 'User must be authenticated to create a shop.' });
     }
-    if (!name) {
+    if (!trimmedName) {
       return res.status(400).json({ error: 'Shop name is required.' });
     }
 
     // Generate safe unique slug
-    const cleanSlug = (slug || name)
+    const cleanSlug = (slug || trimmedName)
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '') || `shop-${Date.now()}`;
@@ -154,7 +156,7 @@ router.post('/', async (req, res) => {
       }
 
       const newShop = await Shop.create({
-        name,
+        name: trimmedName,
         slug: finalSlug,
         ownerId,
         ownerName,
@@ -200,7 +202,7 @@ router.post('/', async (req, res) => {
 
       const newShop = {
         _id: 'shop_' + Date.now(),
-        name,
+        name: trimmedName,
         slug: finalSlug,
         ownerId,
         ownerName,
