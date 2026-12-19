@@ -64,7 +64,9 @@ export const AuthProvider = ({ children }) => {
           if (parsed && isMounted) {
             setUser(parsed);
           }
-        } catch (e) {}
+        } catch {
+          // Ignore malformed user data in localStorage
+        }
       }
 
       // 1. Check Better Auth active session (e.g. from Google OAuth callback)
@@ -174,7 +176,7 @@ export const AuthProvider = ({ children }) => {
       setUser(authUser);
       await fetchUserShop(authUser.id);
       return authUser;
-    } catch (err) {
+    } catch {
       const demoAuthUser = {
         id: 'user_demo_2',
         name: email.split('@')[0] || 'Marketplace User',
@@ -214,7 +216,7 @@ export const AuthProvider = ({ children }) => {
       setUser(authUser);
       setUserShop(null);
       return authUser;
-    } catch (err) {
+    } catch {
       const newAuthUser = {
         id: 'user_' + Date.now(),
         name,
@@ -319,7 +321,9 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       await authClient.signOut();
-    } catch (e) {}
+    } catch {
+      // Proceed with clearing local session state
+    }
     localStorage.removeItem('khoj_token');
     localStorage.removeItem('khoj_user');
     setToken(null);
