@@ -13,16 +13,19 @@ export const ThemeProvider = ({ children }) => {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    try {
-      const savedTheme = localStorage.getItem('khoj_theme') || 'dark';
-      setTheme(savedTheme);
-      document.documentElement.classList.remove('light', 'dark');
-      document.documentElement.classList.add(savedTheme);
-      document.documentElement.setAttribute('data-theme', savedTheme);
-    } catch (e) {
-      console.error(e);
-    }
-    setMounted(true);
+    const rafId = requestAnimationFrame(() => {
+      try {
+        const savedTheme = localStorage.getItem('khoj_theme') || 'dark';
+        setTheme(savedTheme);
+        document.documentElement.classList.remove('light', 'dark');
+        document.documentElement.classList.add(savedTheme);
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } catch (e) {
+        console.error(e);
+      }
+      setMounted(true);
+    });
+    return () => cancelAnimationFrame(rafId);
   }, []);
 
   const toggleTheme = () => {
