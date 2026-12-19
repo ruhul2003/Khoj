@@ -32,7 +32,7 @@ export function SafetyWarningBanner({ category, price, onOpenChecklist }) {
           </div>
 
           <p className="text-xs text-zinc-300 font-normal leading-relaxed">
-            Never send advance "booking money" or courier charges through <span className="text-white font-bold">bKash/Nagad</span> before physically inspecting this {category ? category.toLowerCase() : 'item'}. Always meet in a public location and verify device serial numbers.
+            Never send advance &quot;booking money&quot; or courier charges through <span className="text-white font-bold">bKash/Nagad</span> before physically inspecting this {category ? category.toLowerCase() : 'item'}. Always meet in a public location and verify device serial numbers.
           </p>
 
           <div className="pt-1 flex flex-wrap items-center gap-3">
