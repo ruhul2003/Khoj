@@ -31,8 +31,9 @@ router.get('/', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const { productId, sellerId, reviewerId, reviewerName, reviewerAvatar, rating, comment } = req.body;
+    const numericRating = Number(rating);
 
-    if (!productId || !rating || !comment) {
+    if (!productId || !comment || !comment.trim() || !Number.isFinite(numericRating) || numericRating < 1 || numericRating > 5) {
       return res.status(400).json({ error: 'Product ID, rating (1-5), and review text are required.' });
     }
 
@@ -42,7 +43,7 @@ router.post('/', async (req, res) => {
       reviewerId: reviewerId || 'anon_' + Date.now(),
       reviewerName: reviewerName || 'Verified Buyer',
       reviewerAvatar: reviewerAvatar || '',
-      rating: Number(rating),
+      rating: numericRating,
       comment: comment.trim(),
       verifiedPurchase: true,
       createdAt: new Date().toISOString()
