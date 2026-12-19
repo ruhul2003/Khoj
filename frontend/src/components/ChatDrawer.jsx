@@ -18,24 +18,34 @@ export const ChatDrawer = ({ product, isOpen, onClose, initialMessage = '' }) =>
   const [inputText, setInputText] = useState(initialMessage || '');
 
   useEffect(() => {
-    if (isOpen) {
-      fetchMessages();
+    if (!isOpen || !product?._id) return;
+    let cancelled = false;
+
+    const fetchMessages = async () => {
+      try {
+        const res = await api.get('/messages', {
+          params: { productId: product._id }
+        });
+        if (!cancelled) {
+          setMessages(res.data || []);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    fetchMessages();
+    const rafId = requestAnimationFrame(() => {
       if (initialMessage) {
         setInputText(initialMessage);
       }
-    }
-  }, [isOpen, product?._id, initialMessage]);
+    });
 
-  const fetchMessages = async () => {
-    try {
-      const res = await api.get('/messages', {
-        params: { productId: product._id }
-      });
-      setMessages(res.data || []);
-    } catch (err) {
-      console.error(err);
-    }
-  };
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+    };
+  }, [isOpen, product?._id, initialMessage]);
 
   const sendMessageWithText = async (textToSend) => {
     if (!textToSend.trim()) return;
@@ -54,7 +64,7 @@ export const ChatDrawer = ({ product, isOpen, onClose, initialMessage = '' }) =>
     try {
       const res = await api.post('/messages', newMsgObj);
       setMessages(prev => [...prev, res.data]);
-    } catch (err) {
+    } catch {
       setMessages(prev => [
         ...prev,
         {
