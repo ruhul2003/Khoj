@@ -16,7 +16,6 @@ export function AdminStatsOverview({ stats, onSelectCategory, selectedCategory }
     total = 0,
     available = 0,
     sold = 0,
-    pending = 0,
     suspended = 0,
     featured = 0,
     totalInventoryValue = 0,
@@ -77,9 +76,7 @@ export function AdminStatsOverview({ stats, onSelectCategory, selectedCategory }
     <div className="space-y-4">
       {/* Metric Cards Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        {cards.map((c, idx) => {
-          const Icon = c.icon;
-          return (
+        {cards.map((c, idx) => (
             <div 
               key={idx}
               className="bg-white dark:bg-[#111726] border border-slate-200/80 dark:border-slate-800/80 rounded-xl p-4 transition-all duration-150 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm"
@@ -97,8 +94,7 @@ export function AdminStatsOverview({ stats, onSelectCategory, selectedCategory }
                 {c.subtext}
               </div>
             </div>
-          );
-        })}
+        ))}
       </div>
 
       {/* Category Pills Breakdown */}
