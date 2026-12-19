@@ -5,6 +5,8 @@ const Shop = require('../models/Shop');
 const { getIsConnected } = require('../config/db');
 const { products, shops } = require('../store');
 
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // GET /api/products - Filter, search, and sort products
 router.get('/', async (req, res) => {
   try {
@@ -14,10 +16,11 @@ router.get('/', async (req, res) => {
       let query = {};
 
       if (search) {
+        const safeSearch = escapeRegex(search);
         query.$or = [
-          { title: { $regex: search, $options: 'i' } },
-          { description: { $regex: search, $options: 'i' } },
-          { location: { $regex: search, $options: 'i' } }
+          { title: { $regex: safeSearch, $options: 'i' } },
+          { description: { $regex: safeSearch, $options: 'i' } },
+          { location: { $regex: safeSearch, $options: 'i' } }
         ];
       }
 
@@ -30,7 +33,7 @@ router.get('/', async (req, res) => {
       }
 
       if (location && location !== 'All') {
-        query.location = { $regex: location, $options: 'i' };
+        query.location = { $regex: escapeRegex(location), $options: 'i' };
       }
 
       if (verifiedOnly === 'true') {
