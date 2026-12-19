@@ -1,21 +1,17 @@
 "use client";
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { 
   HelpCircle, 
   Search, 
   ShieldCheck, 
-  Handshake, 
   ShoppingBag, 
   Store, 
   AlertTriangle, 
   ChevronDown, 
   MessageCircle, 
   Mail, 
-  Phone, 
   ArrowRight,
-  CheckCircle2,
   Lock
 } from 'lucide-react';
 
@@ -229,7 +225,7 @@ export default function HelpCenterPage() {
       <div className="pt-8 border-t border-zinc-800">
         <div className="text-center mb-8">
           <h2 className="text-xl font-black text-white uppercase tracking-wider">
-            Still Have Questions? We're Here 24/7
+            Still Have Questions? We&apos;re Here 24/7
           </h2>
           <p className="text-xs text-zinc-400 mt-1">
             Reach out to our community operations and fraud prevention desk
