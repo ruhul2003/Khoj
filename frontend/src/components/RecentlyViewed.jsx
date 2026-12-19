@@ -8,18 +8,21 @@ export function RecentlyViewed({ currentProductId }) {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem('khoj_recently_viewed');
-      if (stored) {
-        let parsed = JSON.parse(stored);
-        if (currentProductId) {
-          parsed = parsed.filter(item => (item._id || item.id) !== currentProductId);
+    const rafId = requestAnimationFrame(() => {
+      try {
+        const stored = localStorage.getItem('khoj_recently_viewed');
+        if (stored) {
+          let parsed = JSON.parse(stored);
+          if (currentProductId) {
+            parsed = parsed.filter(item => (item._id || item.id) !== currentProductId);
+          }
+          setItems(parsed.slice(0, 4));
         }
-        setItems(parsed.slice(0, 4));
+      } catch (e) {
+        console.error(e);
       }
-    } catch (e) {
-      console.error(e);
-    }
+    });
+    return () => cancelAnimationFrame(rafId);
   }, [currentProductId]);
 
   const handleClear = () => {
