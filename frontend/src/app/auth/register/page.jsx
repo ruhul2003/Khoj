@@ -47,7 +47,7 @@ export default function RegisterPage() {
       } else {
         router.push('/dashboard');
       }
-    } catch (err) {
+    } catch {
       setError('Google Sign-in failed. Please try again.');
     } finally {
       setGoogleLoading(false);
