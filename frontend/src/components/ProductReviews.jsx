@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { Star, MessageSquare, CheckCircle2, Send, ThumbsUp, ShieldCheck } from 'lucide-react';
+import { Star, MessageSquare, CheckCircle2, Send } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -11,7 +11,6 @@ export function ProductReviews({ productId, sellerId }) {
   const { addToast } = useToast();
 
   const [reviews, setReviews] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState('');
@@ -19,21 +18,25 @@ export function ProductReviews({ productId, sellerId }) {
   const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
-    if (productId) {
-      fetchReviews();
-    }
-  }, [productId]);
+    if (!productId) return;
+    let cancelled = false;
 
-  const fetchReviews = async () => {
-    try {
-      const res = await api.get('/reviews', { params: { productId } });
-      setReviews(res.data || []);
-    } catch (err) {
-      console.error('Failed to load reviews:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+    const fetchReviews = async () => {
+      try {
+        const res = await api.get('/reviews', { params: { productId } });
+        if (!cancelled) {
+          setReviews(res.data || []);
+        }
+      } catch (err) {
+        console.error('Failed to load reviews:', err);
+      }
+    };
+
+    fetchReviews();
+    return () => {
+      cancelled = true;
+    };
+  }, [productId]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
