@@ -36,8 +36,9 @@ router.get('/', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const { productId, productTitle, senderId, senderName, receiverId, text } = req.body;
+    const trimmedText = typeof text === 'string' ? text.trim() : '';
 
-    if (!productId || !text) {
+    if (!productId || !trimmedText) {
       return res.status(400).json({ error: 'Product ID and text are required.' });
     }
 
@@ -47,7 +48,7 @@ router.post('/', async (req, res) => {
       senderId: senderId || 'user_demo_2',
       senderName: senderName || 'Sabbir Hossain',
       receiverId: receiverId || 'user_demo_1',
-      text,
+      text: trimmedText,
       createdAt: new Date().toISOString()
     };
 
