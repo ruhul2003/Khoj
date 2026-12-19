@@ -17,23 +17,25 @@ import { api } from '@/lib/api';
 
 export default function Home() {
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchProducts();
-  }, []);
+    let cancelled = false;
+    const fetchProducts = async () => {
+      try {
+        const res = await api.get('/products');
+        if (!cancelled) {
+          setProducts(res.data || []);
+        }
+      } catch (err) {
+        console.error("Failed to load products", err);
+      }
+    };
 
-  const fetchProducts = async () => {
-    setLoading(true);
-    try {
-      const res = await api.get('/products');
-      setProducts(res.data || []);
-    } catch (err) {
-      console.error("Failed to load products", err);
-    } finally {
-      setLoading(false);
-    }
-  };
+    fetchProducts();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <div className="bg-white dark:bg-[#0b0f17] text-slate-900 dark:text-slate-100 min-h-screen font-['Bai_Jamjuree'] selection:bg-amber-500/30 selection:text-amber-900 transition-colors duration-200 pb-16">
