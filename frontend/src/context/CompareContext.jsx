@@ -9,14 +9,17 @@ export function CompareProvider({ children }) {
   const [isCompareOpen, setIsCompareOpen] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('khoj_compare_items');
-      if (saved) {
-        setCompareItems(JSON.parse(saved));
+    const rafId = requestAnimationFrame(() => {
+      try {
+        const saved = localStorage.getItem('khoj_compare_items');
+        if (saved) {
+          setCompareItems(JSON.parse(saved));
+        }
+      } catch (e) {
+        console.error(e);
       }
-    } catch (e) {
-      console.error(e);
-    }
+    });
+    return () => cancelAnimationFrame(rafId);
   }, []);
 
   const saveToStorage = (items) => {
