@@ -8,6 +8,7 @@ import { api } from '@/lib/api';
 import { Heart, ArrowLeft, ShoppingBag, Trash2, Sparkles, Scale, Share2 } from 'lucide-react';
 import { useCompare } from '@/context/CompareContext';
 import { formatBDT } from '@/utils/formatters';
+import { ProductCard } from '@/components/ProductCard';
 
 export default function WishlistPage() {
   const { savedItemIds, toggleWishlist } = useAuth();
@@ -17,22 +18,30 @@ export default function WishlistPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchWishlistProducts();
-  }, [savedItemIds]);
+    let cancelled = false;
+    const fetchWishlistProducts = async () => {
+      try {
+        setLoading(true);
+        const res = await api.get('/products');
+        const all = res.data || [];
+        const saved = all.filter(item => savedItemIds.includes(item._id));
+        if (!cancelled) {
+          setProducts(saved);
+        }
+      } catch (err) {
+        console.error("Failed to load wishlist products", err);
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
 
-  const fetchWishlistProducts = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get('/products');
-      const all = res.data || [];
-      const saved = all.filter(item => savedItemIds.includes(item._id));
-      setProducts(saved);
-    } catch (err) {
-      console.error("Failed to load wishlist products", err);
-    } finally {
-      setLoading(false);
-    }
-  };
+    fetchWishlistProducts();
+    return () => {
+      cancelled = true;
+    };
+  }, [savedItemIds]);
 
   const handleClearAll = () => {
     if (products.length === 0) return;
