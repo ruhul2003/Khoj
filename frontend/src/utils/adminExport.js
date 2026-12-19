@@ -58,6 +58,7 @@ export function exportProductsToCsv(products = [], filename = `khoj-products-${D
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
 
 export function exportProductsToJson(products = [], filename = `khoj-products-${Date.now()}.json`) {
@@ -76,4 +77,5 @@ export function exportProductsToJson(products = [], filename = `khoj-products-${
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
