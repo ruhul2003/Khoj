@@ -8,13 +8,10 @@ import {
   Send, 
   X, 
   RotateCcw, 
-  ChevronDown, 
   ExternalLink, 
   Star, 
   MapPin, 
-  ShieldCheck, 
-  ArrowRight,
-  MessageSquare
+  ArrowRight
 } from 'lucide-react';
 import { api } from '@/lib/api';
 
@@ -42,6 +39,7 @@ export const AiChatbox = () => {
   const [hasUnread, setHasUnread] = useState(false);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  const msgSeqRef = useRef(0);
 
   // Auto-scroll to bottom of chat
   const scrollToBottom = () => {
@@ -51,8 +49,8 @@ export const AiChatbox = () => {
   useEffect(() => {
     if (isOpen) {
       scrollToBottom();
-      setHasUnread(false);
-      setTimeout(() => inputRef.current?.focus(), 150);
+      const timer = setTimeout(() => inputRef.current?.focus(), 150);
+      return () => clearTimeout(timer);
     }
   }, [isOpen, messages]);
 
@@ -60,8 +58,9 @@ export const AiChatbox = () => {
     const text = (textToSend || inputValue).trim();
     if (!text || isLoading) return;
 
+    msgSeqRef.current += 1;
     const userMessage = {
-      id: `user-${Date.now()}`,
+      id: `user-${msgSeqRef.current}`,
       role: 'user',
       text: text
     };
@@ -81,8 +80,9 @@ export const AiChatbox = () => {
         history
       });
 
+      msgSeqRef.current += 1;
       const aiReply = {
-        id: `ai-${Date.now()}`,
+        id: `ai-${msgSeqRef.current}`,
         role: 'assistant',
         text: res.data.reply || "I'm here to help! Let me know if you need specific product recommendations.",
         suggestedPrompts: res.data.suggestedPrompts || [],
@@ -94,10 +94,11 @@ export const AiChatbox = () => {
       if (!isOpen) setHasUnread(true);
     } catch (err) {
       console.error('Khoj AI chat request failed:', err);
+      msgSeqRef.current += 1;
       setMessages((prev) => [
         ...prev,
         {
-          id: `ai-err-${Date.now()}`,
+          id: `ai-err-${msgSeqRef.current}`,
           role: 'assistant',
           text: "⚠️ I encountered a brief issue connecting to the catalog server. Please try asking again in a moment, or explore our [Browse Categories](/browse) page.",
           suggestedPrompts: ["Show Electronics", "Safe Handover Hubs", "How to post an ad?"],
@@ -110,9 +111,10 @@ export const AiChatbox = () => {
   };
 
   const handleResetChat = () => {
+    msgSeqRef.current += 1;
     setMessages([
       {
-        id: `welcome-${Date.now()}`,
+        id: `welcome-${msgSeqRef.current}`,
         role: 'assistant',
         text: "👋 **Chat cleared!** How can I assist you with Khoj today?",
         suggestedPrompts: DEFAULT_PROMPTS,
@@ -177,7 +179,10 @@ export const AiChatbox = () => {
       {/* Floating Toggle Button */}
       {!isOpen && (
         <button
-          onClick={() => setIsOpen(true)}
+          onClick={() => {
+            setIsOpen(true);
+            setHasUnread(false);
+          }}
           className="group relative flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black shadow-2xl hover:shadow-amber-500/25 transition-all transform hover:scale-105 active:scale-95 cursor-pointer border border-amber-300/40"
           aria-label="Open Khoj AI Assistant"
         >
