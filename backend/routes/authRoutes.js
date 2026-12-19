@@ -44,19 +44,20 @@ const formatUserResponse = async (userDoc) => {
 router.post('/register', async (req, res) => {
   try {
     const { name, email, password, location } = req.body;
-    if (!name || !email || !password) {
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    if (!name || !normalizedEmail || !password) {
       return res.status(400).json({ error: 'Please provide name, email, and password.' });
     }
 
     if (getIsConnected()) {
-      const existingUser = await User.findOne({ email });
+      const existingUser = await User.findOne({ email: normalizedEmail });
       if (existingUser) {
         return res.status(400).json({ error: 'User already exists with this email.' });
       }
       const hashedPassword = await bcrypt.hash(password, 10);
       const newUser = await User.create({
-        name,
-        email,
+        name: name.trim(),
+        email: normalizedEmail,
         password: hashedPassword,
         location: location || 'Dhaka, Bangladesh'
       });
@@ -94,12 +95,13 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
-    if (!email || !password) {
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    if (!normalizedEmail || !password) {
       return res.status(400).json({ error: 'Please enter both email and password.' });
     }
 
     if (getIsConnected()) {
-      const user = await User.findOne({ email });
+      const user = await User.findOne({ email: normalizedEmail });
       if (!user) {
         return res.status(401).json({ error: 'Invalid credentials.' });
       }
