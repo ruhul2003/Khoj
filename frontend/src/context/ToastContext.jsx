@@ -26,7 +26,11 @@ export const ToastProvider = ({ children }) => {
   return (
     <ToastContext.Provider value={{ addToast, removeToast }}>
       {children}
-      <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full">
+      <div
+        aria-live="polite"
+        aria-atomic="false"
+        className="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full"
+      >
         {toasts.map(toast => {
           let bgClass = "bg-zinc-900 border-zinc-700 text-zinc-100";
           let Icon = Info;
